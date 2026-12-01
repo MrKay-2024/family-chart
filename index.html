@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+:root{
+  --ink:#1e3a6e; --ink-2:#2b4c8a; --paper:#f2f6fc; --card:#ffffff; --line:#d8e1ef;
+  --text:#1b2540; --muted:#5b6785; --sun:#ffc531; --sun-deep:#e0a400;
+  --leaf:#2e9b4f; --leaf-soft:#e2f5e8; --berry:#d63a4a; --berry-soft:#fde8ea;
+  --c:#2563eb; --c-soft:#e3ecfd; --c-deep:#1e3a8a;
+  --head:'Baloo 2','Trebuchet MS','Segoe UI',system-ui,sans-serif;
+  --body:'Nunito','Segoe UI',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--body);color:var(--text);background:var(--paper);font-size:17px;line-height:1.45;
+  background-image:radial-gradient(#dfe7f4 1px,transparent 1px);background-size:22px 22px;min-height:100vh}
+button{font-family:inherit;font-size:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+h1,h2,h3{font-family:var(--head);line-height:1.1;margin:0}
+.hidden{display:none!important}
+.muted{color:var(--muted)}
+.small{font-size:.85rem}
+.center{text-align:center}
+
+/* ---------- Home ---------- */
+.band{background:var(--ink);color:#fff;padding:28px 20px 70px;text-align:center;position:relative}
+.band h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;letter-spacing:-.5px}
+.band .sub{font-family:var(--head);font-size:clamp(1.1rem,3.5vw,1.5rem);opacity:.9;margin-top:2px}
+.band .today{display:inline-block;margin-top:14px;background:var(--sun);color:var(--ink);font-weight:800;
+  padding:6px 18px;border-radius:999px}
+.home-wrap{max-width:860px;margin:-46px auto 0;padding:0 16px 40px;position:relative}
+.kid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.kid-card{border:0;border-radius:22px;background:var(--card);padding:0;text-align:left;overflow:hidden;
+  box-shadow:0 3px 0 var(--c),0 10px 24px -14px var(--c-deep);transition:transform .15s}
+.kid-card:active{transform:translateY(2px)}
+.kid-card .tag{background:var(--c);color:#fff;font-family:var(--head);font-weight:700;font-size:1.05rem;padding:8px 18px}
+.kid-card .face{display:flex;align-items:center;gap:16px;padding:18px}
+.kid-card .emoji{font-size:3.4rem;width:86px;height:86px;display:grid;place-items:center;background:var(--c-soft);border-radius:50%}
+.kid-card .name{font-family:var(--head);font-size:1.9rem;font-weight:800;color:var(--c-deep);line-height:1}
+.kid-card .age{color:var(--muted);font-weight:700}
+.parents-link{display:block;margin:26px auto 0;background:none;border:2px dashed #b8c5dc;border-radius:14px;
+  padding:12px 22px;font-weight:800;color:var(--ink)}
+.motto{max-width:640px;margin:30px auto 0;text-align:center;font-family:var(--head);font-size:1.15rem;color:var(--ink-2)}
+
+/* ---------- Top bar & pages ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:10px 14px;
+  position:sticky;top:0;z-index:5}
+.topbar .title{font-family:var(--head);font-weight:700;font-size:1.2rem}
+.ghost{background:rgba(255,255,255,.14);border:0;color:#fff;border-radius:10px;padding:7px 14px;font-weight:800}
+.page{max-width:760px;margin:0 auto;padding:18px 14px 60px}
+.greet h1{font-size:2.2rem;color:var(--c-deep)}
+.greet p{margin:2px 0 14px;color:var(--muted);font-weight:700}
+.card{background:var(--card);border-radius:18px;padding:18px;margin-bottom:16px;border:1px solid var(--line)}
+.card h2{font-size:1.4rem;color:var(--ink);margin-bottom:8px}
+.note-strip{border-left:6px solid var(--sun);background:#fff8e1;padding:12px 14px;border-radius:12px;margin-bottom:14px;font-weight:700}
+.note-strip.ok{border-color:var(--leaf);background:var(--leaf-soft)}
+.note-strip.info{border-color:var(--c);background:var(--c-soft)}
+.note-strip.warn{border-color:var(--sun-deep);background:#fff3cd}
+
+/* ---------- Child checklist (the chart rows) ---------- */
+.chart{background:var(--card);border-radius:18px;border:1px solid var(--line);overflow:hidden;margin-bottom:16px}
+.chart-head{background:var(--c);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.chart-head h2{font-size:1.35rem}
+.count{font-family:var(--head);font-weight:800;background:rgba(255,255,255,.2);border-radius:999px;padding:2px 12px;white-space:nowrap}
+.tasks{list-style:none;margin:0;padding:0}
+.task{width:100%;display:flex;align-items:center;gap:14px;background:none;border:0;border-top:1px solid var(--line);
+  padding:14px 16px;text-align:left;font-weight:700;font-size:1.05rem}
+.tasks li:first-child .task{border-top:0}
+.box{flex:none;width:38px;height:38px;border:3px solid var(--c);border-radius:9px;display:grid;place-items:center;
+  font-size:1.5rem;line-height:1;background:#fff;transition:background .15s}
+.task.on{background:var(--c-soft)}
+.task.on .box{background:var(--sun);border-color:var(--sun-deep);animation:stamp .28s ease-out}
+.task.on .box::after{content:'⭐'}
+@keyframes stamp{0%{transform:scale(1.5) rotate(-20deg)}100%{transform:scale(1) rotate(0)}}
+.big-btn{display:block;width:100%;border:0;border-radius:16px;background:var(--leaf);color:#fff;font-family:var(--head);
+  font-weight:800;font-size:1.35rem;padding:16px;box-shadow:0 4px 0 #1f6f37}
+.big-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1f6f37}
+.big-btn:disabled{opacity:.6}
+
+/* ---------- Child results ---------- */
+.trophy{text-align:center;padding:22px 16px}
+.trophy .stars{font-family:var(--head);font-size:3rem;font-weight:800;color:var(--sun-deep);line-height:1}
+.results{list-style:none;margin:0;padding:0}
+.results li{display:flex;justify-content:space-between;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-weight:700}
+.results li:first-child{border-top:0}
+.results .out{white-space:nowrap}
+.results .r-Dishonest{background:var(--berry-soft)}
+.weekend{text-align:center;padding:36px 18px}
+.weekend .big{font-size:4rem}
+
+/* ---------- Parents ---------- */
+.tabs{display:flex;gap:6px;max-width:760px;margin:14px auto 0;padding:0 14px}
+.tabs button{flex:1;border:0;border-radius:12px 12px 0 0;background:#dfe6f2;padding:12px 6px;font-weight:800;color:var(--ink)}
+.tabs button.on{background:var(--card);box-shadow:0 -3px 0 var(--sun) inset}
+.tabs + .page{padding-top:0}
+.tabs + .page > .card:first-child{border-top-left-radius:0;border-top-right-radius:0}
+.pending{display:grid;gap:10px}
+.pend{display:flex;align-items:center;gap:12px;width:100%;border:2px solid var(--c-soft);background:#fff;border-radius:14px;padding:10px 14px;text-align:left}
+.pend .pe{font-size:2rem}
+.pend .pc{margin-left:auto;font-weight:800;color:var(--c-deep);background:var(--c-soft);border-radius:999px;padding:3px 10px;white-space:nowrap}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+select,input,textarea{font:inherit;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;color:var(--text);min-width:0}
+textarea{width:100%;resize:vertical}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:800;background:var(--ink);color:#fff}
+.btn.gold{background:var(--sun);color:var(--ink)}
+.btn.danger{background:var(--berry)}
+.btn.soft{background:var(--c-soft);color:var(--c-deep)}
+.link{background:none;border:0;color:var(--ink-2);font-weight:800;padding:6px 0;margin-bottom:8px}
+.rv-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.rv-head .pe{font-size:2.6rem}
+.live{margin-left:auto;font-weight:800;background:var(--paper);border-radius:12px;padding:8px 12px}
+.quick{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:.92rem}
+.rv-list{list-style:none;margin:0 0 14px;padding:0}
+.rv-item{border-top:1px solid var(--line);padding:12px 0}
+.rv-item.missing{background:#fff3cd;border-radius:10px;padding:12px 8px}
+.rv-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:8px}
+.rv-name{font-weight:800}
+.claim{font-size:.85rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.claim.yes{background:var(--leaf-soft);color:#1f6f37}
+.claim.no{background:#eef1f6;color:var(--muted)}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font-weight:800;font-size:.92rem}
+.opt.good.on{background:var(--sun);border-color:var(--sun-deep)}
+.opt.meh.on{background:#e6eaf1;border-color:#9aa6bd}
+.opt.bad{color:var(--berry)}
+.opt.bad.on{background:var(--berry);border-color:var(--berry);color:#fff}
+.opt.na.on{background:var(--c-soft);border-color:var(--c)}
+.lbl{display:block;font-weight:800;margin:6px 0 6px}
+.help p{margin:6px 0}
+
+.seg{display:inline-flex;background:var(--paper);border-radius:12px;padding:4px;margin-bottom:12px}
+.seg button{border:0;background:none;border-radius:9px;padding:8px 16px;font-weight:800}
+.seg button.on{background:var(--ink);color:#fff}
+.period-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;text-align:center}
+.period-nav b{font-family:var(--head);font-size:1.25rem;color:var(--ink)}
+.icon{border:0;background:var(--paper);border-radius:10px;width:42px;height:42px;font-size:1.5rem;font-weight:800}
+.icon:disabled{opacity:.3}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.b-row{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;border:2px solid var(--line);border-radius:16px;padding:14px}
+.b-row.win{border-color:var(--sun);background:#fffbea}
+.b-rank{font-family:var(--head);font-size:1.8rem;font-weight:800;width:40px;text-align:center}
+.b-emoji{font-size:2.2rem}
+.b-name{font-family:var(--head);font-size:1.35rem;font-weight:800;color:var(--c-deep)}
+.crown{font-family:var(--body);font-size:.8rem;background:var(--sun);color:var(--ink);border-radius:999px;padding:2px 9px;vertical-align:middle}
+.bar{height:10px;background:var(--paper);border-radius:99px;overflow:hidden;margin:6px 0}
+.bar span{display:block;height:100%;background:var(--c);border-radius:99px}
+.b-stats{font-size:.88rem;color:var(--muted);font-weight:700;display:flex;flex-wrap:wrap;gap:4px 12px}
+.b-score{font-family:var(--head);font-size:2rem;font-weight:800;color:var(--ink)}
+.days{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.day{background:var(--c-soft);border-radius:8px;padding:3px 8px;text-align:center;min-width:48px}
+.day small{display:block;color:var(--muted);font-weight:700}
+.day.empty{background:var(--paper)}
+.b-cert{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+@media (max-width:520px){
+  .b-row{grid-template-columns:auto 1fr auto}
+  .b-emoji{display:none}
+}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:800}
+.form .full{grid-column:1/-1}
+@media (max-width:520px){.form{grid-template-columns:1fr}}
+.ded{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:10px 0}
+.ded .pts{font-family:var(--head);font-weight:800;color:var(--berry);font-size:1.3rem;min-width:44px}
+.ded .x{margin-left:auto;background:none;border:0;color:var(--muted);font-weight:800}
+
+.resp{border-top:1px solid var(--line);padding:12px 16px}
+.tasks li:first-child.resp{border-top:0}
+.resp.missing{background:#fff3cd}
+.resp-name{font-weight:700;font-size:1.05rem;margin-bottom:8px}
+.tri{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tri button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:800}
+.tri .tri-Fully.on{background:var(--sun);border-color:var(--sun-deep)}
+.tri .tri-Partly.on{background:var(--c-soft);border-color:var(--c)}
+.tri .tri-Not_done.on{background:#e6eaf1;border-color:#9aa6bd}
+.trophy .stars small{font-size:1.4rem;color:var(--muted)}
+.split{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;font-weight:700}
+.rv-sec{font-size:1.1rem;color:var(--c-deep);margin:16px 0 0;padding-bottom:4px;border-bottom:3px solid var(--c-soft)}
+.wt{display:inline-block;font-size:.78rem;font-weight:800;color:var(--ink);background:var(--paper);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
+.claim.part{background:var(--c-soft);color:var(--c-deep)}
+.quick{align-items:center}
+/* ---------- PIN pad & dialogs ---------- */
+#modal{position:fixed;inset:0;background:rgba(20,32,60,.55);display:grid;place-items:center;z-index:20;padding:16px}
+.sheet{background:#fff;border-radius:22px;padding:22px;width:min(360px,100%);text-align:center;position:relative}
+.sheet .close{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.3rem;color:var(--muted)}
+.sheet h2{font-size:1.6rem;color:var(--ink)}
+.dots{display:flex;justify-content:center;gap:12px;margin:16px 0 18px;min-height:20px}
+.dots span{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink)}
+.dots span.on{background:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{border:0;background:var(--paper);border-radius:16px;padding:14px 0;font-family:var(--head);font-size:1.7rem;font-weight:800}
+.pad button.ok{background:var(--leaf);color:#fff}
+.pin-err{color:var(--berry);font-weight:800;min-height:24px;margin-top:10px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+.sheet .actions{display:grid;gap:10px;margin-top:16px}
+
+#busy{position:fixed;inset:0;background:rgba(242,246,252,.6);display:grid;place-items:center;z-index:30}
+.spin{width:54px;height:54px;border-radius:50%;border:6px solid var(--line);border-top-color:var(--ink);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;
+  border-radius:14px;font-weight:800;z-index:40;max-width:90vw;text-align:center}
+#toast.err{background:var(--berry)}
+
+/* ---------- Certificate ---------- */
+#certOverlay{position:fixed;inset:0;background:rgba(20,32,60,.75);z-index:25;overflow:auto;padding:18px}
+.cert-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 auto 12px}
+.cert-tip{color:#fff;text-align:center;font-size:.9rem;margin:10px auto 0;max-width:600px}
+.cert{container-type:inline-size;width:min(100%,1000px);aspect-ratio:11/8.5;margin:0 auto;position:relative;overflow:hidden;
+  background:#fff;border-radius:6px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cert-in{position:absolute;inset:3cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2cqw 6cqw}
+.cert .kicker{font-family:var(--head);font-weight:700;font-size:2.2cqw;letter-spacing:.06em;color:var(--c-deep)}
+.cert .ttl{font-family:var(--head);font-weight:800;font-size:6.4cqw;line-height:1;margin:.6cqw 0 1.6cqw;color:var(--c-deep)}
+.cert .pres{font-size:1.9cqw;color:#4a5571;font-weight:700}
+.cert .who{font-family:var(--head);font-weight:800;font-size:7.4cqw;line-height:1.05;margin:.6cqw 0;color:var(--text)}
+.cert .msg{font-size:2.05cqw;max-width:70cqw;font-weight:700;color:#2b3550;line-height:1.45}
+.cert .when{margin-top:1.4cqw;font-weight:800;font-size:1.8cqw;color:var(--c-deep);background:var(--c-soft);border-radius:99px;padding:.5cqw 2.2cqw}
+.cert .foot{display:flex;align-items:flex-end;justify-content:space-between;width:100%;margin-top:2.6cqw}
+.cert .sig{width:26cqw;font-size:1.5cqw;color:#5b6785;font-weight:700}
+.cert .sig div{font-family:var(--head);font-size:2.3cqw;color:var(--text);border-bottom:.25cqw solid #8b96ad;padding-bottom:.4cqw;margin-bottom:.4cqw}
+.cert .seal{width:13cqw;height:13cqw;border-radius:50%;display:grid;place-items:center;font-size:6cqw;
+  background:radial-gradient(circle at 35% 30%,#ffe08a,var(--sun) 55%,var(--sun-deep));box-shadow:0 0 0 .6cqw #fff,0 0 0 1cqw var(--sun-deep)}
+.cert .values{margin-top:2cqw;font-size:1.35cqw;color:#7a84a0;font-weight:800;letter-spacing:.04em}
+/* Bold style (older children) */
+.cert-bold{background:linear-gradient(135deg,var(--ink) 0 9cqw,transparent 9cqw),linear-gradient(315deg,var(--ink) 0 9cqw,transparent 9cqw),#fffdf6}
+.cert-bold::before{content:'';position:absolute;inset:2cqw;border:.5cqw solid var(--sun-deep);outline:.25cqw solid var(--sun-deep);outline-offset:.8cqw;border-radius:2px}
+.cert-bold .ttl{text-shadow:.3cqw .3cqw 0 var(--sun)}
+/* Playful style (younger children) */
+.cert-young{background:
+  radial-gradient(circle at 8% 12%,var(--c-soft) 0 7cqw,transparent 7.1cqw),
+  radial-gradient(circle at 94% 88%,#fff1c2 0 9cqw,transparent 9.1cqw),
+  radial-gradient(circle at 92% 10%,#e2f5e8 0 5cqw,transparent 5.1cqw),
+  radial-gradient(circle at 6% 92%,#fde8ea 0 6cqw,transparent 6.1cqw),#fff}
+.cert-young::before{content:'';position:absolute;inset:2cqw;border:1cqw dashed var(--c);border-radius:4cqw}
+.cert-young .ttl{color:var(--c)}
+.cert .sticker{position:absolute;font-size:4.5cqw}
+.cert-month .seal{width:15cqw;height:15cqw}
+@media print{
+  @page{size:landscape;margin:.35in}
+  body{background:#fff}
+  #app,#modal,#toast,#busy,.cert-actions,.cert-tip{display:none!important}
+  #certOverlay{position:static;background:none;padding:0;overflow:visible}
+  .cert{width:9.6in;border-radius:0}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal" class="hidden"></div>
+<div id="certOverlay" class="hidden"></div>
+<div id="busy" class="hidden"><div class="spin"></div></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+/* =====================================================================
+   PASTE YOUR WEB APP LINK BETWEEN THE QUOTES BELOW.
+   It is the link from Apps Script (Deploy > Manage deployments) and
+   it ends with /exec
+   ===================================================================== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzE9a-sjuHT8IsoStYy2_bRuhnYjHMrZ3QCFB6hJW6ldO6CqRsmgf6dQzlFWkeTgK3Q/exec';
+
+/* ============ Colours for each child (Colour column in the sheet) ============ */
+const COLOURS = {
+  blue:   ['#2563eb', '#e3ecfd', '#1e3a8a'],
+  pink:   ['#db2777', '#fce7f3', '#9d174d'],
+  green:  ['#16a34a', '#dcfce7', '#14532d'],
+  orange: ['#ea580c', '#ffedd5', '#9a3412'],
+  purple: ['#7c3aed', '#ede9fe', '#4c1d95'],
+  teal:   ['#0d9488', '#ccfbf1', '#134e4a'],
+  red:    ['#dc2626', '#fee2e2', '#7f1d1d']
+};
+function vars(colour) {
+  const c = COLOURS[colour] || COLOURS.blue;
+  return '--c:' + c[0] + ';--c-soft:' + c[1] + ';--c-deep:' + c[2] + ';';
+}
+
+/* ============ App state ============ */
+const S = {
+  start: null, child: null, childPin: '', day: null, answers: {},
+  parentPin: '', home: null, tab: 'review', review: null, choices: {}, note: '',
+  board: null, period: 'week', ref: null, deds: null, pin: '', pinDone: null
+};
+const $ = function (sel) { return document.querySelector(sel); };
+const app = $('#app');
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function safeId(v) { return String(v).replace(/[^a-zA-Z0-9_-]/g, '_'); }
+
+/* Calls a function in Code.gs and waits for the answer */
+function run(fn) {
+  const args = Array.prototype.slice.call(arguments, 1);
+  // Inside Google (the Apps Script link)
+  if (window.google && google.script && google.script.run) {
+    return new Promise(function (resolve, reject) {
+      const r = google.script.run.withSuccessHandler(resolve).withFailureHandler(reject);
+      r[fn].apply(r, args);
+    });
+  }
+  // Hosted outside Google (GitHub Pages)
+  if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(API_URL)) {
+    return Promise.reject(new Error('The web app link is missing. Paste it into API_URL at the top of the code.'));
+  }
+  return fetch(API_URL, {
+    method: 'POST',
+    credentials: 'omit',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, args: args })
+  }).then(function (res) { return res.json(); }, function () {
+    throw new Error('Could not reach the app. Check the internet connection and try again.');
+  }).then(function (j) {
+    if (!j.ok) throw new Error(j.error);
+    return j.data;
+  });
+}
+function errText(e) { return String((e && e.message) || e).replace(/^(Exception|Error|ScriptError):\s*/i, ''); }
+let busyTimer, busyCount = 0;
+function busy(on) {
+  busyCount = Math.max(0, busyCount + (on ? 1 : -1));
+  clearTimeout(busyTimer);
+  if (busyCount) busyTimer = setTimeout(function () { $('#busy').classList.remove('hidden'); }, 250);
+  else $('#busy').classList.add('hidden');
+}
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('#toast');
+  t.textContent = msg; t.className = isErr ? 'err' : '';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.className = 'hidden'; }, 3200);
+}
+async function call(fn) {
+  busy(true);
+  try { return await run.apply(null, arguments); }
+  finally { busy(false); }
+}
+
+/* ============ Click handling ============ */
+const ACT = {};
+document.addEventListener('click', function (e) {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.disabled) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el.dataset, el);
+});
+
+/* ============ Start ============ */
+/* The start screen is remembered on the device, so it shows instantly
+   and is quietly refreshed in the background. */
+const START_KEY = 'familyChart.start';
+function localToday() {
+  return new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+}
+function saveStart(s) { try { localStorage.setItem(START_KEY, JSON.stringify(s)); } catch (e) {} }
+function loadStart() { try { return JSON.parse(localStorage.getItem(START_KEY) || 'null'); } catch (e) { return null; } }
+function refreshStart() {
+  return run('getStartData').then(function (s) {
+    const changed = JSON.stringify(s) !== JSON.stringify(S.start);
+    S.start = s; saveStart(s);
+    if (changed && !S.child && !S.parentPin && document.querySelector('.home-wrap')) renderHome();
+    return s;
+  });
+}
+
+async function init() {
+  const saved = loadStart();
+  if (saved) {
+    S.start = saved; S.start.todayLabel = localToday(); renderHome();
+    refreshStart().catch(function () {});
+    return;
+  }
+  try { busy(true); await refreshStart(); renderHome(); }
+  catch (e) {
+    app.innerHTML = '<div class="page"><div class="card"><h2>The app could not load</h2><p>' + esc(errText(e)) +
+      '</p><p class="muted">If this is the first time, open the Apps Script editor and run setupApp.</p></div></div>';
+  }
+  finally { busy(false); }
+}
+
+function renderHome() {
+  const s = S.start;
+  app.innerHTML =
+    '<header class="band"><h1>Our Family Chart</h1><div class="sub">Responsibility &amp; good character</div>' +
+    '<div class="today">' + esc(s.todayLabel) + '</div></header>' +
+    '<main class="home-wrap"><div class="kid-grid">' +
+    s.children.map(function (c) {
+      return '<button class="kid-card" style="' + vars(c.colour) + '" data-act="pickChild" data-id="' + esc(c.id) + '">' +
+        '<div class="tag">My responsibilities</div><div class="face"><span class="emoji">' + esc(c.emoji) + '</span>' +
+        '<span><span class="name">' + esc(c.name) + '</span><br><span class="age">Age ' + esc(c.age) + '</span></span></div></button>';
+    }).join('') +
+    '</div><button class="parents-link" data-act="pickParent">🔒 Parents\' corner</button>' +
+    (s.motto ? '<p class="motto">“' + esc(s.motto) + '”</p>' : '') + '</main>';
+}
+
+ACT.logout = async function () {
+  S.child = null; S.childPin = ''; S.day = null; S.parentPin = ''; S.home = null;
+  S.review = null; S.board = null; S.deds = null; S.ref = null; S.period = 'week'; S.tab = 'review';
+  S.boardP = null; S.dedsP = null;
+  renderHome();
+  window.scrollTo(0, 0);
+  refreshStart().catch(function () {});
+};
+
+/* ============ PIN pad ============ */
+function openPin(title, sub, onDone) {
+  S.pin = ''; S.pinDone = onDone;
+  const keys = ['1','2','3','4','5','6','7','8','9','back','0','ok'];
+  $('#modal').innerHTML = '<div class="sheet" id="pinSheet"><button class="close" data-act="closeModal" aria-label="Close">✕</button>' +
+    '<h2>' + title + '</h2><div class="muted">' + esc(sub) + '</div><div class="dots" id="dots"></div><div class="pad">' +
+    keys.map(function (k) {
+      const label = k === 'back' ? '⌫' : k === 'ok' ? 'OK' : k;
+      return '<button class="' + (k === 'ok' ? 'ok' : '') + '" data-act="pinKey" data-k="' + k + '">' + label + '</button>';
+    }).join('') + '</div><div class="pin-err" id="pinErr"></div></div>';
+  $('#modal').classList.remove('hidden');
+  drawDots();
+}
+function drawDots() {
+  const n = Math.max(4, S.pin.length);
+  let h = '';
+  for (let i = 0; i < n; i++) h += '<span class="' + (i < S.pin.length ? 'on' : '') + '"></span>';
+  $('#dots').innerHTML = h;
+}
+function pinPress(k) {
+  if (k === 'back') S.pin = S.pin.slice(0, -1);
+  else if (k === 'ok') { if (S.pin && S.pinDone) S.pinDone(S.pin); return; }
+  else if (S.pin.length < 8) S.pin += k;
+  $('#pinErr').textContent = '';
+  drawDots();
+}
+ACT.pinKey = function (d) { pinPress(d.k); };
+function pinError(e) {
+  $('#pinErr').textContent = errText(e);
+  const sh = $('#pinSheet');
+  sh.classList.remove('shake'); void sh.offsetWidth; sh.classList.add('shake');
+  S.pin = ''; drawDots();
+}
+function closeModal() { $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; S.pinDone = null; }
+ACT.closeModal = closeModal;
+document.addEventListener('keydown', function (e) {
+  if ($('#modal').classList.contains('hidden') || !$('#dots')) return;
+  if (/^[0-9]$/.test(e.key)) pinPress(e.key);
+  else if (e.key === 'Backspace') pinPress('back');
+  else if (e.key === 'Enter') pinPress('ok');
+  else if (e.key === 'Escape') closeModal();
+});
+
+function confirmBox(title, text, yes, no, onYes) {
+  $('#modal').innerHTML = '<div class="sheet"><h2>' + title + '</h2><p>' + text + '</p><div class="actions">' +
+    '<button class="big-btn" data-act="confirmYes">' + yes + '</button>' +
+    '<button class="btn soft" data-act="closeModal">' + no + '</button></div></div>';
+  $('#modal').classList.remove('hidden');
+  ACT.confirmYes = function () { closeModal(); onYes(); };
+}
+
+/* ============ CHILD SCREENS ============ */
+ACT.pickChild = function (d) {
+  const c = S.start.children.filter(function (x) { return x.id === d.id; })[0];
+  openPin(esc(c.emoji) + ' Hi ' + esc(c.name) + '!', 'Type your secret PIN', async function (pin) {
+    try {
+      const day = await call('childLogin', c.id, pin);
+      S.child = c; S.childPin = pin; closeModal(); showChildDay(day);
+    } catch (e) { pinError(e); }
+  });
+};
+
+function showChildDay(day) {
+  S.day = day;
+  S.answers = {};
+  day.tasks.forEach(function (t) { if (t.answer && t.answer !== 'No') S.answers[t.id] = t.answer; });
+  renderChild();
+}
+
+/* Groups tasks by their Section, keeping the order from the sheet */
+function sections(tasks) {
+  const out = [], idx = {};
+  tasks.forEach(function (t) {
+    const k = t.section || 'Tasks';
+    if (!(k in idx)) { idx[k] = out.length; out.push({ name: k, type: t.type, tasks: [] }); }
+    out[idx[k]].tasks.push(t);
+  });
+  return out;
+}
+
+const RESP_OPTIONS = [['Fully', 'Yes, fully'], ['Partly', 'Partly'], ['Not done', 'Not done']];
+
+function childTaskRow(t) {
+  const a = S.answers[t.id] || '';
+  if (t.type === 'Responsibility') {
+    return '<li class="resp" id="ct-' + safeId(t.id) + '"><div class="resp-name">' + esc(t.name) + '</div><div class="tri">' +
+      RESP_OPTIONS.map(function (o) {
+        return '<button class="tri-' + safeId(o[0]) + (a === o[0] ? ' on' : '') + '" data-act="answer" data-id="' + esc(t.id) +
+          '" data-a="' + esc(o[0]) + '">' + o[1] + '</button>';
+      }).join('') + '</div></li>';
+  }
+  return '<li><button class="task ' + (a === 'Yes' ? 'on' : '') + '" data-act="toggleTask" data-id="' + esc(t.id) +
+    '" aria-pressed="' + (a === 'Yes') + '"><span class="box"></span><span>' + esc(t.name) + '</span></button></li>';
+}
+
+function renderChild() {
+  const d = S.day, c = d.child, parents = esc(S.start.parents);
+  let body;
+  if (!d.isSchoolDay) {
+    body = '<div class="card weekend"><div class="big">🌈</div><h2>No checker today</h2><p>It\'s the weekend. Enjoy your family time and rest well!</p></div>';
+  } else if (d.reviewed) {
+    body = reviewedView(d, parents);
+  } else {
+    body = (d.submitted
+      ? '<div class="note-strip info">📨 Sent to ' + parents + '. You can still change your answers until they check them.</div>'
+      : '<div class="note-strip">Answer honestly. Telling the truth always wins, and a false tick loses points.</div>') +
+      sections(d.tasks).map(function (sec, i) {
+        return '<div class="chart"><div class="chart-head"><h2>' + esc(sec.name) + '</h2><span class="count" id="count-' + i + '"></span></div>' +
+          '<ul class="tasks">' + sec.tasks.map(childTaskRow).join('') + '</ul></div>';
+      }).join('') +
+      '<button class="big-btn" data-act="submitTasks">' + (d.submitted ? 'Send my changes' : 'Send to ' + parents) + '</button>';
+  }
+  app.innerHTML = '<div class="topbar"><button class="ghost" data-act="logout">Back</button><span class="title">' +
+    esc(c.emoji) + ' ' + esc(c.name) + '</span><span></span></div>' +
+    '<div class="page" style="' + vars(c.colour) + '"><div class="greet"><h1>Hi ' + esc(c.name) + '!</h1><p>' +
+    esc(d.dateLabel) + '</p></div>' + body + '</div>';
+  updateCount();
+}
+
+function updateCount() {
+  if (!S.day || S.day.reviewed) return;
+  sections(S.day.tasks).forEach(function (sec, i) {
+    const el = $('#count-' + i);
+    if (!el) return;
+    if (sec.type === 'Responsibility') {
+      const n = sec.tasks.filter(function (t) { return S.answers[t.id]; }).length;
+      el.textContent = n + ' of ' + sec.tasks.length + ' answered';
+    } else {
+      const n = sec.tasks.filter(function (t) { return S.answers[t.id] === 'Yes'; }).length;
+      el.textContent = n + ' of ' + sec.tasks.length + ' done';
+    }
+  });
+}
+
+ACT.toggleTask = function (d, el) {
+  if (S.answers[d.id] === 'Yes') delete S.answers[d.id]; else S.answers[d.id] = 'Yes';
+  const on = S.answers[d.id] === 'Yes';
+  el.classList.toggle('on', on);
+  el.setAttribute('aria-pressed', on);
+  updateCount();
+};
+
+ACT.answer = function (d) {
+  S.answers[d.id] = d.a;
+  const t = S.day.tasks.filter(function (x) { return x.id === d.id; })[0];
+  const li = document.getElementById('ct-' + safeId(d.id));
+  if (li && t) li.outerHTML = childTaskRow(t);
+  updateCount();
+};
+
+ACT.submitTasks = function () {
+  const routine = S.day.tasks.filter(function (t) { return t.type !== 'Responsibility'; });
+  const resp = S.day.tasks.filter(function (t) { return t.type === 'Responsibility'; });
+  const ticked = routine.filter(function (t) { return S.answers[t.id] === 'Yes'; }).length;
+  const missing = resp.filter(function (t) { return !S.answers[t.id]; });
+  if (missing.length) {
+    const li = document.getElementById('ct-' + safeId(missing[0].id));
+    if (li) { li.classList.add('missing'); li.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    toast('Please answer every responsibility first.', true);
+    return;
+  }
+  confirmBox('Is it all true?', 'You ticked <b>' + ticked + ' of ' + routine.length + '</b> routine questions and answered all your responsibilities. ' +
+    esc(S.start.parents) + ' will check each one.', 'Yes, it\'s all true', 'Let me check again', async function () {
+      const answers = {};
+      S.day.tasks.forEach(function (t) {
+        answers[t.id] = t.type === 'Responsibility' ? S.answers[t.id] : (S.answers[t.id] === 'Yes' ? 'Yes' : 'No');
+      });
+      try {
+        const day = await call('childSubmit', S.child.id, S.childPin, answers);
+        showChildDay(day);
+        window.scrollTo(0, 0);
+        toast('Sent! Well done for finishing your day.');
+      } catch (e) { toast(errText(e), true); }
+    });
+};
+
+function outcomeText(t) {
+  if (t.review === 'Done') return '⭐'.repeat(t.stars);
+  if (t.review === 'Dishonest') return '❌ Not true';
+  if (t.review === 'Not needed') return 'Not needed today';
+  return 'Not done';
+}
+
+function pts(n) { return (Math.round(n * 10) / 10).toString(); }
+
+function reviewedView(d, parents) {
+  return '<div class="note-strip ok">✅ ' + parents + ' have checked your day.</div>' +
+    '<div class="card trophy"><div class="stars">' + Math.round(d.earned) + '<small> / ' + Math.round(d.possible) + '</small></div>' +
+    '<div class="muted">points today</div><div class="split"><span>Routine <b>' + Math.round(d.routineEarned) + ' / ' +
+    Math.round(d.routinePossible) + '</b></span><span>Responsibilities <b>' + Math.round(d.respEarned) + ' / ' +
+    Math.round(d.respPossible) + '</b></span></div></div>' +
+    (d.note ? '<div class="note-strip info">💬 ' + esc(d.note) + '</div>' : '') +
+    sections(d.tasks).map(function (sec) {
+      return '<div class="chart"><div class="chart-head"><h2>' + esc(sec.name) + '</h2></div><ul class="results">' +
+        sec.tasks.map(function (t) {
+          return '<li class="r-' + esc(t.review.replace(/\s/g, '')) + '"><span>' + esc(t.name) + '</span><span class="out">' +
+            outcomeText(t) + '</span></li>';
+        }).join('') + '</ul></div>';
+    }).join('');
+}
+
+/* ============ PARENT SCREENS ============ */
+ACT.pickParent = function () {
+  openPin('🔒 Parents\' corner', 'Enter the parent PIN', async function (pin) {
+    try {
+      const home = await call('parentLogin', pin);
+      S.parentPin = pin; S.home = home; S.tab = 'review'; S.review = null;
+      closeModal(); renderParent();
+      loadBoard().catch(function () {});   // get the other tabs ready in the background
+      loadDeds().catch(function () {});
+    } catch (e) { pinError(e); }
+  });
+};
+
+function renderParent() {
+  const tabs = [['review', '📝 Review'], ['board', '🏆 Scoreboard'], ['deduct', '➖ Deductions']];
+  app.innerHTML = '<div class="topbar"><button class="ghost" data-act="logout">Log out</button><span class="title">Parents\' corner</span><span></span></div>' +
+    '<nav class="tabs">' + tabs.map(function (t) {
+      return '<button class="' + (S.tab === t[0] ? 'on' : '') + '" data-act="tab" data-tab="' + t[0] + '">' + t[1] + '</button>';
+    }).join('') + '</nav><div class="page" id="ptab"></div>';
+  renderTab();
+}
+
+ACT.tab = function (d) { S.tab = d.tab; renderParent(); };
+
+/* Loads the scoreboard and deductions in the background so tabs open instantly. */
+function loadBoard() {
+  const key = S.period + '|' + (S.ref || '');
+  if (!S.boardP || S.boardKey !== key) {
+    S.boardKey = key;
+    S.boardP = run('getLeaderboard', S.parentPin, S.period, S.ref).then(function (b) {
+      if (S.boardKey === key) S.board = b;
+      return b;
+    });
+    S.boardP.catch(function () { S.boardP = null; });
+  }
+  return S.boardP;
+}
+function loadDeds() {
+  if (!S.dedsP) {
+    S.dedsP = run('getDeductions', S.parentPin).then(function (d) { S.deds = d; return d; });
+    S.dedsP.catch(function () { S.dedsP = null; });
+  }
+  return S.dedsP;
+}
+function boardChanged() { S.board = null; S.boardP = null; loadBoard().catch(function () {}); }
+
+async function renderTab() {
+  const box = $('#ptab');
+  if (S.tab === 'review') {
+    box.innerHTML = S.review ? reviewPanel() : reviewList();
+    if (S.review) updateLive();
+  } else if (S.tab === 'board') {
+    if (!S.board) {
+      busy(true);
+      try { await loadBoard(); }
+      catch (e) { box.innerHTML = '<div class="card">' + esc(errText(e)) + '</div>'; return; }
+      finally { busy(false); }
+    }
+    if (S.tab === 'board') $('#ptab').innerHTML = boardView();
+  } else {
+    if (!S.deds) {
+      busy(true);
+      try { await loadDeds(); }
+      catch (e) { box.innerHTML = '<div class="card">' + esc(errText(e)) + '</div>'; return; }
+      finally { busy(false); }
+    }
+    if (S.tab === 'deduct') $('#ptab').innerHTML = deductView();
+  }
+}
+
+/* ---------- Review list ---------- */
+function reviewList() {
+  const h = S.home;
+  return '<div class="card"><h2>Waiting for your review</h2>' +
+    (h.pending.length
+      ? '<div class="pending">' + h.pending.map(function (p) {
+          return '<button class="pend" style="' + vars(p.colour) + '" data-act="openReview" data-id="' + esc(p.childId) +
+            '" data-date="' + esc(p.date) + '"><span class="pe">' + esc(p.emoji) + '</span><span><b>' + esc(p.name) +
+            '</b><br><span class="muted small">' + esc(p.dateLabel) + '</span></span><span class="pc">' + p.ticked + ' of ' +
+            p.total + ' claimed</span></button>';
+        }).join('') + '</div>'
+      : '<p class="muted">Nothing is waiting. When a child sends their checker, it appears here.</p>') + '</div>' +
+    '<div class="card"><h2>Review any day</h2><p class="muted">Change a review you already saved, or score a day your child forgot to send.</p>' +
+    '<div class="row"><select id="rvChild">' + h.children.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.emoji) + ' ' + esc(c.name) + '</option>';
+    }).join('') + '</select><input type="date" id="rvDate" value="' + h.today + '" max="' + h.today + '">' +
+    '<button class="btn" data-act="openReviewPick">Open day</button></div></div>' +
+    '<div class="card help"><h2>How scoring works</h2>' +
+    '<p>A perfect day is <b>' + (h.routineTotal + h.respTotal) + ' points</b>: routine questions share ' + h.routineTotal +
+    ' and responsibilities share ' + h.respTotal + '. Each task\'s share comes from its weight in the Tasks tab.</p>' +
+    '<p><b>⭐⭐⭐</b> full points, <b>⭐⭐</b> two-thirds, <b>⭐</b> one-third, for how well it was done.</p>' +
+    '<p><b>Not done</b> 0 points, no penalty. Honesty is never punished.</p>' +
+    '<p><b>Not true</b> Claimed but not done. Loses ' + h.penaltyPct + '% of the task\'s points.</p>' +
+    '<p><b>Not needed</b> Not needed today (for example the bin wasn\'t full). The other tasks in its group are scaled up so the day is still out of ' +
+    (h.routineTotal + h.respTotal) + '.</p></div>';
+}
+
+ACT.openReview = function (d) { openReview(d.id, d.date); };
+ACT.openReviewPick = function () { openReview($('#rvChild').value, $('#rvDate').value); };
+
+async function openReview(childId, date) {
+  if (!date) { toast('Choose a date first.', true); return; }
+  try {
+    const day = await call('getReviewDay', S.parentPin, childId, date);
+    S.review = day; S.note = day.note || ''; S.choices = {};
+    day.tasks.forEach(function (t) {
+      if (t.review && t.review !== 'Waiting') S.choices[t.id] = { outcome: t.review, stars: t.stars };
+    });
+    renderTab();
+    window.scrollTo(0, 0);
+  } catch (e) { toast(errText(e), true); }
+}
+
+ACT.closeReview = function () { S.review = null; renderTab(); };
+
+function claimBadge(t) {
+  const a = t.answer || '';
+  if (a === 'Yes') return '<span class="claim yes">✓ Yes</span>';
+  if (a === 'Fully') return '<span class="claim yes">Yes, fully</span>';
+  if (a === 'Partly') return '<span class="claim part">Partly</span>';
+  if (a === 'Not done') return '<span class="claim no">Not done</span>';
+  if (a === 'No') return '<span class="claim no">Not ticked</span>';
+  return '<span class="claim no">No answer</span>';
+}
+function claimed(t) { return ['Yes', 'Fully', 'Partly'].indexOf(t.answer) !== -1; }
+
+function rvRow(t) {
+  const ch = S.choices[t.id] || {};
+  function opt(outcome, stars, label, cls) {
+    const on = ch.outcome === outcome && (outcome !== 'Done' || ch.stars === stars);
+    return '<button class="opt ' + cls + (on ? ' on' : '') + '" data-act="choose" data-id="' + esc(t.id) + '" data-o="' +
+      outcome + '" data-s="' + stars + '">' + label + '</button>';
+  }
+  return '<li class="rv-item" id="rv-' + safeId(t.id) + '"><div class="rv-top"><span class="rv-name">' + esc(t.name) +
+    ' <span class="wt">' + pts(t.weight) + ' pts</span></span>' + claimBadge(t) + '</div>' +
+    '<div class="opts">' + opt('Done', 1, '⭐', 'good') + opt('Done', 2, '⭐⭐', 'good') + opt('Done', 3, '⭐⭐⭐', 'good') +
+    opt('Not done', 0, 'Not done', 'meh') + (claimed(t) ? opt('Dishonest', 0, 'Not true', 'bad') : '') +
+    opt('Not needed', 0, 'Not needed', 'na') + '</div></li>';
+}
+
+function reviewPanel() {
+  const d = S.review, c = d.child;
+  const status = !d.submitted ? 'Not sent by ' + esc(c.name) : d.reviewed ? 'Already reviewed. You can change it.' : 'Sent by ' + esc(c.name);
+  return '<button class="link" data-act="closeReview">Back to list</button>' +
+    '<div class="card" style="' + vars(c.colour) + '"><div class="rv-head"><span class="pe">' + esc(c.emoji) + '</span><div><h2>' +
+    esc(c.name) + '</h2><div class="muted small">' + esc(d.dateLabel) + '<br>' + status + '</div></div><div class="live" id="live"></div></div>' +
+    '<div class="quick"><button class="chip" data-act="quickFill">Fill in from the child\'s answers</button>' +
+    '<span class="muted small">Yes or fully = ⭐⭐⭐, partly = ⭐⭐, no = Not done. Then adjust.</span></div>' +
+    sections(d.tasks).map(function (sec) {
+      return '<h3 class="rv-sec">' + esc(sec.name) + '</h3><ul class="rv-list">' + sec.tasks.map(rvRow).join('') + '</ul>';
+    }).join('') +
+    '<label class="lbl" for="rvNote">Message for ' + esc(c.name) + ' (optional)</label>' +
+    '<textarea id="rvNote" rows="2" placeholder="Well done on your homework today!">' + esc(S.note) + '</textarea>' +
+    '<div style="height:12px"></div><button class="big-btn" data-act="saveReview">Save review</button></div>';
+}
+
+ACT.choose = function (d) {
+  S.choices[d.id] = { outcome: d.o, stars: Number(d.s) };
+  const t = S.review.tasks.filter(function (x) { return x.id === d.id; })[0];
+  const li = document.getElementById('rv-' + safeId(d.id));
+  if (li && t) li.outerHTML = rvRow(t);
+  updateLive();
+};
+
+ACT.quickFill = function () {
+  S.note = $('#rvNote').value;
+  S.review.tasks.forEach(function (t) {
+    if (t.answer === 'Yes' || t.answer === 'Fully') S.choices[t.id] = { outcome: 'Done', stars: 3 };
+    else if (t.answer === 'Partly') S.choices[t.id] = { outcome: 'Done', stars: 2 };
+    else S.choices[t.id] = { outcome: 'Not done', stars: 0 };
+  });
+  renderTab();
+};
+
+/* Same maths as saveReview in Code.gs, so the preview matches the saved score */
+function scoreChoices() {
+  const h = S.home, pen = h.penaltyPct / 100;
+  const groups = { Routine: { w: 0, e: 0, target: h.routineTotal }, Responsibility: { w: 0, e: 0, target: h.respTotal } };
+  let left = 0;
+  S.review.tasks.forEach(function (t) {
+    const ch = S.choices[t.id], g = groups[t.type === 'Responsibility' ? 'Responsibility' : 'Routine'];
+    if (!ch) left++;
+    if (ch && ch.outcome === 'Not needed') return;
+    g.w += t.weight;
+    if (!ch) return;
+    if (ch.outcome === 'Done') g.e += t.weight * h.starShare[ch.stars];
+    else if (ch.outcome === 'Dishonest') g.e -= t.weight * pen;
+  });
+  ['Routine', 'Responsibility'].forEach(function (k) {
+    const g = groups[k];
+    g.points = g.w ? g.e * g.target / g.w : 0;
+    g.possible = g.w ? g.target : 0;
+  });
+  return { r: groups.Routine, s: groups.Responsibility, left: left };
+}
+
+function updateLive() {
+  const sc = scoreChoices();
+  const e = sc.r.points + sc.s.points, p = sc.r.possible + sc.s.possible;
+  $('#live').innerHTML = '<b>' + Math.round(e) + ' / ' + p + '</b> (' + (p ? Math.round(e / p * 100) : 0) + '%)' +
+    '<br><span class="small">Routine ' + Math.round(sc.r.points) + ' / ' + sc.r.possible + ', responsibilities ' +
+    Math.round(sc.s.points) + ' / ' + sc.s.possible + '</span>' +
+    (sc.left ? '<br><span class="muted small">' + sc.left + ' still to mark</span>' : '');
+}
+
+ACT.saveReview = async function () {
+  const d = S.review;
+  const missing = d.tasks.filter(function (t) { return !S.choices[t.id]; });
+  document.querySelectorAll('.rv-item.missing').forEach(function (x) { x.classList.remove('missing'); });
+  if (missing.length) {
+    missing.forEach(function (t) { const li = document.getElementById('rv-' + safeId(t.id)); if (li) li.classList.add('missing'); });
+    const first = document.getElementById('rv-' + safeId(missing[0].id));
+    if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('Choose a result for the highlighted task' + (missing.length > 1 ? 's' : '') + '.', true);
+    return;
+  }
+  const reviews = d.tasks.map(function (t) {
+    return { taskId: t.id, outcome: S.choices[t.id].outcome, stars: S.choices[t.id].stars };
+  });
+  try {
+    S.home = await call('saveReview', S.parentPin, d.child.id, d.date, reviews, $('#rvNote').value);
+    S.review = null; boardChanged();
+    toast('Review saved for ' + d.child.name + '.');
+    renderTab();
+    window.scrollTo(0, 0);
+  } catch (e) { toast(errText(e), true); }
+};
+
+/* ---------- Scoreboard ---------- */
+function boardView() {
+  const b = S.board;
+  const hasData = b.results.some(function (r) { return r.possible > 0; });
+  return '<div class="card"><div class="seg"><button class="' + (b.period === 'week' ? 'on' : '') + '" data-act="period" data-p="week">Weekly</button>' +
+    '<button class="' + (b.period === 'month' ? 'on' : '') + '" data-act="period" data-p="month">Monthly</button></div>' +
+    '<div class="period-nav"><button class="icon" data-act="nav" data-ref="' + b.prev + '" aria-label="Previous">‹</button>' +
+    '<div><b>' + esc(b.label) + '</b>' + (b.isCurrent ? '<div class="muted small">Still in progress</div>' : '') + '</div>' +
+    '<button class="icon" data-act="nav" data-ref="' + b.next + '" aria-label="Next" ' + (b.next > b.today ? 'disabled' : '') + '>›</button></div>' +
+    (b.pending ? '<div class="note-strip warn">Some days in this ' + b.period + ' are waiting for your review. Scores will change once you review them.</div>' : '') +
+    (hasData ? '<ol class="board">' + b.results.map(boardRow).join('') + '</ol>'
+             : '<p class="muted center">No reviewed days in this ' + b.period + ' yet. Review a day and the scores appear here.</p>') +
+    '</div>';
+}
+
+function boardRow(r) {
+  const b = S.board;
+  const medal = r.rank === 1 ? '🥇' : r.rank === 2 ? '🥈' : r.rank === 3 ? '🥉' : (r.rank || '–');
+  const width = Math.max(0, Math.min(100, r.score || 0));
+  return '<li class="b-row' + (r.winner ? ' win' : '') + '" style="' + vars(r.child.colour) + '">' +
+    '<div class="b-rank">' + medal + '</div><div class="b-emoji">' + esc(r.child.emoji) + '</div>' +
+    '<div><div class="b-name">' + esc(r.child.name) + (r.winner ? ' <span class="crown">Top score</span>' : '') + '</div>' +
+    '<div class="bar"><span style="width:' + width + '%"></span></div><div class="b-stats">' +
+    '<span>' + Math.round(r.total) + ' of ' + Math.round(r.possible) + ' pts</span>' +
+    (r.avgDaily !== null ? '<span>Average ' + r.avgDaily + ' / ' + b.dayTotal + ' a day</span>' : '') +
+    (r.routinePct !== null ? '<span>Routine ' + r.routinePct + '%</span>' : '') +
+    (r.respPct !== null ? '<span>Responsibilities ' + r.respPct + '%</span>' : '') +
+    '<span>✅ ' + r.done + ' done</span><span>' + r.notDone + ' not done</span>' +
+    '<span>❌ ' + r.dishonest + ' not true</span>' + (r.deductions ? '<span>➖ ' + (-r.deductions) + ' deducted</span>' : '') +
+    (r.pendingDays ? '<span>⏳ ' + r.pendingDays + ' day(s) waiting</span>' : '') + '</div>' +
+    (b.period === 'week' ? '<div class="days">' + r.dailyList.map(function (x) {
+      return '<span class="day' + (x.pts === null ? ' empty' : '') + '"><small>' + x.day + '</small><b>' + (x.pts === null ? '–' : x.pts) + '</b></span>';
+    }).join('') + '</div>' : '') + '</div>' +
+    '<div class="b-score">' + (r.score === null ? '–' : r.score + '%') + '</div>' +
+    (r.winner ? '<div class="b-cert"><button class="btn gold" data-act="cert" data-id="' + esc(r.child.id) + '">🏅 Make certificate</button>' +
+      (b.isCurrent ? '<span class="muted small">The ' + b.period + ' isn\'t over yet, so the result may still change.</span>' : '') + '</div>' : '') +
+    '</li>';
+}
+
+ACT.period = function (d) { S.period = d.p; S.ref = null; S.board = null; S.boardP = null; renderTab(); };
+ACT.nav = function (d) { S.ref = d.ref; S.board = null; S.boardP = null; renderTab(); };
+
+/* ---------- Deductions ---------- */
+function deductView() {
+  const h = S.home;
+  return '<div class="card"><h2>Deduct points</h2><p class="muted">For lying, or for skipping a task on purpose. A perfect day is worth ' + (h.routineTotal + h.respTotal) + ' points. Always tell your child why.</p>' +
+    '<div class="form"><label>Child<select id="dChild">' + h.children.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.emoji) + ' ' + esc(c.name) + '</option>';
+    }).join('') + '</select></label>' +
+    '<label>Points to deduct<input id="dPts" type="number" min="1" max="150" value="10"></label>' +
+    '<label>Date<input id="dDate" type="date" value="' + h.today + '" max="' + h.today + '"></label>' +
+    '<label class="full">Reason<input id="dReason" maxlength="200" placeholder="Said homework was done, but it wasn\'t"></label></div>' +
+    '<button class="btn danger" data-act="addDed">Deduct points</button></div>' +
+    '<div class="card"><h2>Recent deductions</h2>' +
+    (S.deds.length ? S.deds.map(function (x) {
+      return '<div class="ded"><span class="pts">' + x.points + '</span><span><b>' + esc(x.child) + '</b>: ' + esc(x.reason) +
+        '<br><span class="muted small">' + esc(x.dateLabel) + '</span></span><button class="x" data-act="delDed" data-id="' + esc(x.id) + '">Remove</button></div>';
+    }).join('') : '<p class="muted">No deductions yet.</p>') + '</div>';
+}
+
+ACT.addDed = async function () {
+  try {
+    S.deds = await call('addDeduction', S.parentPin, $('#dChild').value, $('#dPts').value, $('#dReason').value, $('#dDate').value);
+    S.dedsP = null; boardChanged(); toast('Points deducted.'); renderTab();
+  } catch (e) { toast(errText(e), true); }
+};
+ACT.delDed = function (d) {
+  confirmBox('Remove this deduction?', 'The points will be given back.', 'Remove deduction', 'Keep it', async function () {
+    try { S.deds = await call('deleteDeduction', S.parentPin, d.id); S.dedsP = null; boardChanged(); toast('Deduction removed.'); renderTab(); }
+    catch (e) { toast(errText(e), true); }
+  });
+};
+
+/* ---------- Certificate ---------- */
+ACT.cert = function (d) {
+  const b = S.board;
+  const r = b.results.filter(function (x) { return x.child.id === d.id; })[0];
+  const c = r.child, young = c.age <= 8, month = b.period === 'month';
+  const title = young ? (month ? 'Super Star of the Month' : 'Super Star of the Week')
+                      : (month ? 'Champion of the Month' : 'Leader of the Week');
+  const msg = young
+    ? 'For working hard every day, helping at home and always telling the truth. Keep shining. We are so proud of you!'
+    : 'For outstanding discipline, honesty and responsibility in your daily tasks. You led by example. Keep it up!';
+  const when = b.label + ', score ' + r.score + '%';
+  const dated = b.todayLabel.replace(/^[A-Za-z]+, /, '');
+  const stickers = young
+    ? '<span class="sticker" style="top:6cqw;left:7cqw">⭐</span><span class="sticker" style="top:7cqw;right:8cqw">🌈</span>' +
+      '<span class="sticker" style="bottom:7cqw;left:8cqw">🎈</span><span class="sticker" style="bottom:6cqw;right:8cqw">✨</span>'
+    : '';
+  $('#certOverlay').innerHTML =
+    '<div class="cert-actions"><button class="btn gold" data-act="printCert">🖨️ Print or save as PDF</button>' +
+    '<button class="btn soft" data-act="closeCert">Close</button></div>' +
+    '<div class="cert ' + (young ? 'cert-young' : 'cert-bold') + (month ? ' cert-month' : '') + '" style="' + vars(c.colour) + '">' + stickers +
+    '<div class="cert-in"><div class="kicker">Certificate of achievement</div><div class="ttl">' + title + '</div>' +
+    '<div class="pres">Proudly presented to</div><div class="who">' + esc(c.name) + '</div><div class="msg">' + msg + '</div>' +
+    '<div class="when">' + esc(when) + '</div><div class="foot"><div class="sig"><div>' + esc(b.signedBy) + '</div>With love</div>' +
+    '<div class="seal">' + (month ? '🏆' : young ? '🌟' : '🏅') + '</div><div class="sig"><div>' + esc(dated) + '</div>Date</div></div>' +
+    '<div class="values">Discipline, responsibility, respect, independence, kindness, excellence</div></div></div>' +
+    '<p class="cert-tip">On a phone or tablet, choose “Save as PDF” in the print screen, or take a screenshot to share it.</p>';
+  $('#certOverlay').classList.remove('hidden');
+};
+ACT.printCert = function () { window.print(); };
+ACT.closeCert = function () { $('#certOverlay').classList.add('hidden'); $('#certOverlay').innerHTML = ''; };
+
+init();
+</script>
+</body>
+</html>
