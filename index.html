@@ -183,6 +183,16 @@ textarea{width:100%;resize:vertical}
 .wt{display:inline-block;font-size:.78rem;font-weight:800;color:var(--ink);background:var(--paper);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle}
 .claim.part{background:var(--c-soft);color:var(--c-deep)}
 .quick{align-items:center}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.part{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;font-size:.95rem}
+.part.done{background:var(--leaf-soft);border-color:var(--leaf);color:#1f6f37}
+.part.now{border-color:var(--c);box-shadow:0 0 0 2px var(--c-soft)}
+.chart.closed{border-style:dashed}
+.sec-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;background:#fff;padding:14px 16px;text-align:left}
+.sec-go{flex:none;background:var(--c);color:#fff;border-radius:10px;padding:8px 14px;font-weight:800}
+.sec-foot{padding:14px 16px;border-top:1px solid var(--line)}
+.mini{display:inline-block;font-size:.78rem;font-weight:800;border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;background:#eef1f6;color:var(--muted)}
+.mini.done{background:var(--leaf-soft);color:#1f6f37}
 /* ---------- PIN pad & dialogs ---------- */
 #modal{position:fixed;inset:0;background:rgba(20,32,60,.55);display:grid;place-items:center;z-index:20;padding:16px}
 .sheet{background:#fff;border-radius:22px;padding:22px;width:min(360px,100%);text-align:center;position:relative}
@@ -470,12 +480,20 @@ ACT.pickChild = function (d) {
   });
 };
 
-function showChildDay(day) {
+function showChildDay(day, openName) {
   S.day = day;
   S.answers = {};
   day.tasks.forEach(function (t) { if (t.answer && t.answer !== 'No') S.answers[t.id] = t.answer; });
+  // Open the part they asked for, otherwise the first part not saved yet.
+  const secs = sections(day.tasks);
+  const firstOpen = secs.filter(function (s) { return !isSaved(s); })[0];
+  S.open = openName !== undefined ? openName : (firstOpen ? firstOpen.name : null);
   renderChild();
 }
+
+/* A part of the day is saved when every question in it has an answer on the server. */
+function isSaved(sec) { return sec.tasks.every(function (t) { return t.answer; }); }
+function shortName(name) { return String(name).split(' (')[0]; }
 
 /* Groups tasks by their Section, keeping the order from the sheet */
 function sections(tasks) {
@@ -511,20 +529,40 @@ function renderChild() {
   } else if (d.reviewed) {
     body = reviewedView(d, parents);
   } else {
-    body = (d.submitted
-      ? '<div class="note-strip info">📨 Sent to ' + parents + '. You can still change your answers until they check them.</div>'
-      : '<div class="note-strip">Answer honestly. Telling the truth always wins, and a false tick loses points.</div>') +
-      sections(d.tasks).map(function (sec, i) {
-        return '<div class="chart"><div class="chart-head"><h2>' + esc(sec.name) + '</h2><span class="count" id="count-' + i + '"></span></div>' +
-          '<ul class="tasks">' + sec.tasks.map(childTaskRow).join('') + '</ul></div>';
-      }).join('') +
-      '<button class="big-btn" data-act="submitTasks">' + (d.submitted ? 'Send my changes' : 'Send to ' + parents) + '</button>';
+    const secs = sections(d.tasks);
+    body = (d.finished
+      ? '<div class="note-strip ok">📨 All parts saved and sent to ' + parents + '. You can still change an answer until they check.</div>'
+      : '<div class="note-strip">Save each part when you finish it: morning before school, evening after school, and night before bed. Answer honestly. A false tick loses points.</div>') +
+      '<div class="parts">' + secs.map(function (sec, i) {
+        return '<button class="part' + (isSaved(sec) ? ' done' : '') + (S.open === sec.name ? ' now' : '') + '" data-act="openSec" data-i="' + i + '">' +
+          (isSaved(sec) ? '✓ ' : '') + esc(shortName(sec.name)) + '</button>';
+      }).join('') + '</div>' +
+      secs.map(function (sec, i) { return S.open === sec.name ? openCard(sec, i) : closedCard(sec, i); }).join('');
   }
   app.innerHTML = '<div class="topbar"><button class="ghost" data-act="logout">Back</button><span class="title">' +
     esc(c.emoji) + ' ' + esc(c.name) + '</span><span></span></div>' +
     '<div class="page" style="' + vars(c.colour) + '"><div class="greet"><h1>Hi ' + esc(c.name) + '!</h1><p>' +
     esc(d.dateLabel) + '</p></div>' + body + '</div>';
   updateCount();
+}
+
+function openCard(sec, i) {
+  return '<div class="chart" id="sec-' + i + '"><div class="chart-head"><h2>' + esc(sec.name) + '</h2><span class="count" id="count-' + i + '"></span></div>' +
+    '<ul class="tasks">' + sec.tasks.map(childTaskRow).join('') + '</ul>' +
+    '<div class="sec-foot"><button class="big-btn" data-act="saveSec" data-i="' + i + '">' +
+    (isSaved(sec) ? 'Save my changes' : 'Save my ' + esc(shortName(sec.name).toLowerCase())) + '</button></div></div>';
+}
+
+function closedCard(sec, i) {
+  let status;
+  if (isSaved(sec)) {
+    const n = sec.tasks.filter(function (t) { return ['Yes', 'Fully', 'Partly'].indexOf(t.answer) !== -1; }).length;
+    status = '✅ Saved. ' + n + ' of ' + sec.tasks.length + (sec.type === 'Responsibility' ? ' done fully or partly' : ' done');
+  } else {
+    status = 'Not saved yet';
+  }
+  return '<div class="chart closed"><button class="sec-row" data-act="openSec" data-i="' + i + '"><span><b>' + esc(sec.name) +
+    '</b><br><span class="muted small">' + status + '</span></span><span class="sec-go">' + (isSaved(sec) ? 'Change' : 'Open') + '</span></button></div>';
 }
 
 function updateCount() {
@@ -542,6 +580,14 @@ function updateCount() {
   });
 }
 
+ACT.openSec = function (d) {
+  const sec = sections(S.day.tasks)[Number(d.i)];
+  S.open = S.open === sec.name ? null : sec.name;
+  renderChild();
+  const card = document.getElementById('sec-' + d.i);
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
+
 ACT.toggleTask = function (d, el) {
   if (S.answers[d.id] === 'Yes') delete S.answers[d.id]; else S.answers[d.id] = 'Yes';
   const on = S.answers[d.id] === 'Yes';
@@ -558,30 +604,34 @@ ACT.answer = function (d) {
   updateCount();
 };
 
-ACT.submitTasks = function () {
-  const routine = S.day.tasks.filter(function (t) { return t.type !== 'Responsibility'; });
-  const resp = S.day.tasks.filter(function (t) { return t.type === 'Responsibility'; });
-  const ticked = routine.filter(function (t) { return S.answers[t.id] === 'Yes'; }).length;
-  const missing = resp.filter(function (t) { return !S.answers[t.id]; });
+ACT.saveSec = function (d) {
+  const sec = sections(S.day.tasks)[Number(d.i)];
+  const isResp = sec.type === 'Responsibility';
+  const missing = isResp ? sec.tasks.filter(function (t) { return !S.answers[t.id]; }) : [];
   if (missing.length) {
     const li = document.getElementById('ct-' + safeId(missing[0].id));
     if (li) { li.classList.add('missing'); li.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     toast('Please answer every responsibility first.', true);
     return;
   }
-  confirmBox('Is it all true?', 'You ticked <b>' + ticked + ' of ' + routine.length + '</b> routine questions and answered all your responsibilities. ' +
-    esc(S.start.parents) + ' will check each one.', 'Yes, it\'s all true', 'Let me check again', async function () {
-      const answers = {};
-      S.day.tasks.forEach(function (t) {
-        answers[t.id] = t.type === 'Responsibility' ? S.answers[t.id] : (S.answers[t.id] === 'Yes' ? 'Yes' : 'No');
-      });
-      try {
-        const day = await call('childSubmit', S.child.id, S.childPin, answers);
-        showChildDay(day);
-        window.scrollTo(0, 0);
-        toast('Sent! Well done for finishing your day.');
-      } catch (e) { toast(errText(e), true); }
+  const yes = sec.tasks.filter(function (t) { return ['Yes', 'Fully', 'Partly'].indexOf(S.answers[t.id]) !== -1; }).length;
+  const text = isResp
+    ? 'You did <b>' + yes + ' of ' + sec.tasks.length + '</b> responsibilities fully or partly.'
+    : 'You ticked <b>' + yes + ' of ' + sec.tasks.length + '</b> in your ' + esc(shortName(sec.name).toLowerCase()) + '.';
+  confirmBox('Is it all true?', text + ' ' + esc(S.start.parents) + ' will check each one.', 'Yes, it\'s all true', 'Let me check again', async function () {
+    const answers = {};
+    sec.tasks.forEach(function (t) {
+      answers[t.id] = isResp ? S.answers[t.id] : (S.answers[t.id] === 'Yes' ? 'Yes' : 'No');
     });
+    try {
+      const day = await call('childSave', S.child.id, S.childPin, sec.name, answers);
+      showChildDay(day, null);
+      window.scrollTo(0, 0);
+      const left = sections(day.tasks).filter(function (s) { return !isSaved(s); });
+      toast(day.finished ? 'All done! Your day has been sent to ' + S.start.parents + '.'
+                         : shortName(sec.name) + ' saved! Come back later for ' + shortName(left[0].name).toLowerCase() + '.');
+    } catch (e) { toast(errText(e), true); }
+  });
 };
 
 function outcomeText(t) {
@@ -690,7 +740,17 @@ function reviewList() {
             '</b><br><span class="muted small">' + esc(p.dateLabel) + '</span></span><span class="pc">' + p.ticked + ' of ' +
             p.total + ' claimed</span></button>';
         }).join('') + '</div>'
-      : '<p class="muted">Nothing is waiting. When a child sends their checker, it appears here.</p>') + '</div>' +
+      : '<p class="muted">Nothing is waiting. A day appears here once a child has saved every part of it.</p>') + '</div>' +
+    (h.inProgress && h.inProgress.length
+      ? '<div class="card"><h2>Still filling in</h2><p class="muted">These days are not finished yet. You can still open one, for example if a child forgot the last part.</p><div class="pending">' +
+        h.inProgress.map(function (p) {
+          return '<button class="pend" style="' + vars(p.colour) + '" data-act="openReview" data-id="' + esc(p.childId) +
+            '" data-date="' + esc(p.date) + '"><span class="pe">' + esc(p.emoji) + '</span><span><b>' + esc(p.name) +
+            '</b><br><span class="muted small">' + esc(p.dateLabel) + '</span><br>' + p.parts.map(function (x) {
+              return '<span class="mini' + (x.done ? ' done' : '') + '">' + (x.done ? '✓ ' : '') + esc(shortName(x.name)) + '</span>';
+            }).join('') + '</span></button>';
+        }).join('') + '</div></div>'
+      : '') +
     '<div class="card"><h2>Review any day</h2><p class="muted">Change a review you already saved, or score a day your child forgot to send.</p>' +
     '<div class="row"><select id="rvChild">' + h.children.map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.emoji) + ' ' + esc(c.name) + '</option>';
